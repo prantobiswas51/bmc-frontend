@@ -185,7 +185,7 @@ export function Sidebar({
         </button>
         {content}
       </aside>
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto rounded-r-[28px] bg-brand-600 p-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start overflow-y-auto rounded-r-[28px] bg-brand-600 p-6 lg:flex">
         {content}
       </aside>
     </>

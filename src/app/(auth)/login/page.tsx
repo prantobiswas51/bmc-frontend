@@ -4,7 +4,7 @@ import { AuthForm } from "@/components/auth-form";
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { expired } = await searchParams;
+  const { expired, reset } = await searchParams;
   return (
     <>
       <h1 className="text-2xl font-medium text-brand-600">Welcome back</h1>
@@ -14,6 +14,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {expired && (
         <p className="mb-4 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">
           Your session expired. Please log in again.
+        </p>
+      )}
+      {reset && (
+        <p className="mb-4 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          Password changed. Log in with your new password.
         </p>
       )}
       <AuthForm mode="login" />

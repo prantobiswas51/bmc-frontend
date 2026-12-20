@@ -84,6 +84,41 @@ export async function register(_: ActionState, form: FormData) {
   });
 }
 
+/** Always reports success, so it cannot be used to find out who has an account. */
+export async function forgotPassword(_: ActionState, form: FormData) {
+  const email = text(form, "email");
+  try {
+    await api("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+      token: "",
+    });
+  } catch (error) {
+    if (error instanceof ApiError)
+      return { error: error.message, values: { email } };
+    throw error;
+  }
+  return { ok: true, values: { email } };
+}
+
+export async function resetPassword(_: ActionState, form: FormData) {
+  const password = String(form.get("password") ?? "");
+  if (password !== String(form.get("confirm") ?? "")) {
+    return { error: "The two passwords do not match" };
+  }
+  try {
+    await api("/auth/reset-password", {
+      method: "POST",
+      body: { token: text(form, "token"), password },
+      token: "",
+    });
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
+  redirect("/login?reset=1");
+}
+
 export async function logout() {
   const jar = await cookies();
   const refreshToken = jar.get(REFRESH_COOKIE)?.value;

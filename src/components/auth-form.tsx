@@ -52,6 +52,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           className={input}
         />
       </label>
+      {mode === "login" && (
+        <Link
+          href="/forgot-password"
+          className="block text-sm text-brand-700 hover:underline"
+        >
+          Forgot password?
+        </Link>
+      )}
       <FormError state={state} />
       <div className="flex items-center justify-between gap-4 pt-2">
         <SubmitButton>

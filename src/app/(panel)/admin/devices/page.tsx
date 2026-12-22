@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
+import { DeviceSecrets } from "@/components/device-secrets";
 import { DeleteDeviceButton, ProvisionForm } from "@/components/provision-form";
 import { DeviceStatus } from "@/components/status";
 import {
@@ -129,11 +130,18 @@ export default async function ProvisioningPage({
                 </td>
                 {canDelete && (
                   <td className="px-5 py-1 text-right">
-                    <DeleteDeviceButton
-                      id={d.id}
-                      hardwareId={d.hardwareId}
-                      orgName={d.orgName}
-                    />
+                    <div className="flex items-start justify-end gap-1">
+                      <DeviceSecrets
+                        id={d.id}
+                        hardwareId={d.hardwareId}
+                        claimed={!!d.orgName}
+                      />
+                      <DeleteDeviceButton
+                        id={d.id}
+                        hardwareId={d.hardwareId}
+                        orgName={d.orgName}
+                      />
+                    </div>
                   </td>
                 )}
               </tr>

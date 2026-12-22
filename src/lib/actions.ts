@@ -429,3 +429,57 @@ export async function resetMqttPassword(id: string): Promise<ActionState> {
 export async function deleteMqttUser(id: string) {
   return attempt(() => api(`/admin/mqtt-users/${id}`, { method: "DELETE" }));
 }
+
+// --- device secrets (super admin) -----------------------------------------------
+
+type Secrets = {
+  hardwareId: string;
+  deviceSecret: string | null;
+  claimCode: string | null;
+};
+
+const secretFields = (s: {
+  deviceSecret?: string | null;
+  claimCode?: string | null;
+}) => ({
+  ...(s.deviceSecret && { deviceSecret: s.deviceSecret }),
+  ...(s.claimCode && { claimCode: s.claimCode }),
+});
+
+/** Reads the stored device secret and claim code. The API logs who looked. */
+export async function viewDeviceSecrets(id: string): Promise<ActionState> {
+  try {
+    const secrets = await api<Secrets>(`/admin/devices/${id}/secrets`);
+    return { ok: true, secret: secretFields(secrets) };
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
+}
+
+export async function resetDeviceClaimCode(id: string): Promise<ActionState> {
+  try {
+    const result = await api<{ claimCode: string }>(
+      `/admin/devices/${id}/claim-code`,
+      { method: "POST" },
+    );
+    refresh();
+    return { ok: true, secret: secretFields(result) };
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
+}
+
+export async function rotateDeviceSecret(id: string): Promise<ActionState> {
+  try {
+    const result = await api<{ deviceSecret: string }>(
+      `/admin/devices/${id}/secret`,
+      { method: "POST" },
+    );
+    return { ok: true, secret: secretFields(result) };
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
+}

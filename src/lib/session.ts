@@ -2,6 +2,8 @@
 
 export const ACCESS_COOKIE = "bm_access";
 export const REFRESH_COOKIE = "bm_refresh";
+/** One-time claim code of a device that was just removed. */
+export const RELEASED_COOKIE = "bm_released";
 export const ORG_COOKIE = "bm_org";
 
 const secure = process.env.NODE_ENV === "production";

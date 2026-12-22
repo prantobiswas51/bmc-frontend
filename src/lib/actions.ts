@@ -11,6 +11,7 @@ import {
   ORG_COOKIE,
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
+  RELEASED_COOKIE,
 } from "./session";
 import type {
   AclRule,
@@ -243,17 +244,27 @@ export async function updateDevice(id: string, _: ActionState, form: FormData) {
   );
 }
 
-/** Owner: unclaim. The new claim code is returned once so it can be handed over. */
+/**
+ * Owner: unclaim, then go to the Devices page. The new claim code is returned only once, so it
+ * travels there in a short-lived httpOnly cookie (never in the URL).
+ */
 export async function releaseDevice(id: string): Promise<ActionState> {
   try {
     const { claimCode } = await api<{ claimCode: string }>(`/devices/${id}`, {
       method: "DELETE",
     });
-    return { ok: true, secret: { claimCode } };
+    (await cookies()).set(RELEASED_COOKIE, claimCode, cookieOptions(10 * 60));
   } catch (error) {
     if (error instanceof ApiError) return { error: error.message };
     throw error;
   }
+  redirect("/devices");
+}
+
+/** Hides the claim code shown after removing a device. */
+export async function dismissReleased() {
+  (await cookies()).delete(RELEASED_COOKIE);
+  refresh();
 }
 
 /** Merge-patch desired state; the device converges to it (also after reconnecting). */

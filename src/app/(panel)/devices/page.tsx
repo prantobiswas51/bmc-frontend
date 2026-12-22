@@ -1,9 +1,11 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { ClaimDeviceForm } from "@/components/claim-device-form";
 import { PageHeader } from "@/components/page-header";
 import { QuickToggle } from "@/components/quick-toggle";
+import { ReleasedNotice } from "@/components/released-notice";
 import { DeviceStatus } from "@/components/status";
 import { button, card, input } from "@/components/styles";
 import { TypeIcon } from "@/components/type-icon";
@@ -11,6 +13,7 @@ import { AutoRefresh } from "@/components/ui";
 import { api } from "@/lib/api";
 import { can, requireOrg } from "@/lib/context";
 import { DEVICE_TYPES, deviceName, isSupported } from "@/lib/format";
+import { RELEASED_COOKIE } from "@/lib/session";
 import type { Device, Location } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Devices" };
@@ -55,11 +58,13 @@ export default async function DevicesPage({
   );
   const isOwner = can(org, "owner");
   const canControl = can(org, "member");
+  const releasedCode = (await cookies()).get(RELEASED_COOKIE)?.value;
 
   return (
     <div className="space-y-6">
       <PageHeader title="Devices" />
       <AutoRefresh seconds={10} />
+      {releasedCode && <ReleasedNotice claimCode={releasedCode} />}
 
       {isOwner && (
         <details className={`${card} group`} open={params.claim === "1"}>

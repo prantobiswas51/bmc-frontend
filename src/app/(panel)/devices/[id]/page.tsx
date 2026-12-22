@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FanLedControls, RgbBarControls } from "@/components/device-controls";
+import { HotspotPassword } from "@/components/hotspot-password";
 import { LocalKey } from "@/components/local-key";
 import { PageHeader } from "@/components/page-header";
 import { ReleaseDevice } from "@/components/release-device";
@@ -181,6 +182,12 @@ export default async function DevicePage({
           </section>
 
           {canControl && <LocalKey deviceId={device.id} />}
+          {canControl && (
+            <HotspotPassword
+              deviceId={device.id}
+              network={device.hardwareId}
+            />
+          )}
 
           {isOwner && (
             <section

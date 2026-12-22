@@ -88,6 +88,12 @@ export function DeviceSecrets({
                     : "No claim code is stored. Reset it to create one."}
                 </p>
               )}
+              {result.secret?.hotspotPassword && (
+                <SecretValue
+                  label="Hotspot password"
+                  value={result.secret.hotspotPassword}
+                />
+              )}
             </>
           )}
           <div className="flex flex-wrap gap-2 pt-1">

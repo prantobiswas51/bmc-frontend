@@ -300,6 +300,20 @@ export async function getLocalKey(
   }
 }
 
+/** This unit's Wi-Fi hotspot password; null when the board has none of its own. */
+export async function getHotspotPassword(
+  id: string,
+): Promise<{ password?: string | null; error?: string }> {
+  try {
+    return await api<{ password: string | null }>(
+      `/devices/${id}/hotspot-password`,
+    );
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error; // includes Next's redirect()
+  }
+}
+
 // --- platform staff ----------------------------------------------------------
 
 export async function setPlatformRole(
@@ -447,14 +461,17 @@ type Secrets = {
   hardwareId: string;
   deviceSecret: string | null;
   claimCode: string | null;
+  hotspotPassword: string | null;
 };
 
 const secretFields = (s: {
   deviceSecret?: string | null;
   claimCode?: string | null;
+  hotspotPassword?: string | null;
 }) => ({
   ...(s.deviceSecret && { deviceSecret: s.deviceSecret }),
   ...(s.claimCode && { claimCode: s.claimCode }),
+  ...(s.hotspotPassword && { hotspotPassword: s.hotspotPassword }),
 });
 
 /** Reads the stored device secret and claim code. The API logs who looked. */
